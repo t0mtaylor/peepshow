@@ -663,9 +663,9 @@ Typical sequence: **npm publish first** (widest reach, no review), **your own ma
 
 No central marketplace exists for Copilot CLI, ChatGPT Code, Cursor, Continue, Cody, Zed AI, aider, or `llm` — so we ship integration snippets in [`docs/INTEGRATIONS.md`](./docs/INTEGRATIONS.md) that work as soon as `peepshow` is on `PATH` via npm.
 
-### Optional MCP server (`peepshow-mcp`)
+### MCP server (`peepshow-mcp`)
 
-An MCP server ships as a fourth channel, declared by default in `.mcp.json` and `opencode.json`. The skill + CLI remains the integration path; `npm i -g peepshow` puts `peepshow-mcp` on `PATH` and it speaks JSON-RPC over stdio with no deps and nothing to configure:
+An MCP server ships as a fourth channel, declared by default in `.mcp.json` (Claude Code) and `opencode.json`. The skill + CLI remains the integration path; `npm i -g peepshow` puts `peepshow-mcp` on `PATH` and it speaks JSON-RPC over stdio with no deps and nothing to configure. Already declared for Claude Code and OpenCode — for any other client, or to wire it explicitly:
 
 ```bash
 claude mcp add peepshow -- peepshow-mcp
