@@ -5,7 +5,7 @@
 > transcript, so an LLM can "watch" and "listen" to footage it cannot read
 > natively. Ships as a CLI, a Claude Code plugin, a Gemini CLI extension, and
 > native manifests for Cursor, Windsurf, Cline and Codex. Every run can fan out
-> to 95 pluggable sinks. MIT licensed, current version 0.9.4.
+> to 95 pluggable sinks. MIT licensed, current version 0.9.5.
 
 Static images are already readable by most multimodal models. peepshow exists for
 inputs that have multiple frames across time, which they cannot consume directly.
