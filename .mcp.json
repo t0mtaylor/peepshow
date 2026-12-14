@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "peepshow": {
+      "command": "peepshow-mcp"
+    }
+  }
+}

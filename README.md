@@ -418,10 +418,9 @@ Inside Claude Code, hints flow naturally — Claude reads the stderr alongside t
 
 ### Auto-compression
 
-If peepshow detects a known token compressor on your `$PATH`, it will automatically route its output through it — no flag required. Preference order:
+If peepshow detects a known token compressor on your `$PATH`, it will automatically route its output through it — no flag required. Currently detected:
 
-1. **`boom-llm`** (future-facing binary — not yet released)
-2. **`caveman`** — [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman)
+- **`caveman`** — [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman)
 
 When auto-detection fires, peepshow prints a one-line note to stderr:
 
@@ -663,6 +662,18 @@ Typical sequence: **npm publish first** (widest reach, no review), **your own ma
 ### Other LLM tools
 
 No central marketplace exists for Copilot CLI, ChatGPT Code, Cursor, Continue, Cody, Zed AI, aider, or `llm` — so we ship integration snippets in [`docs/INTEGRATIONS.md`](./docs/INTEGRATIONS.md) that work as soon as `peepshow` is on `PATH` via npm.
+
+### Optional MCP server (`peepshow-mcp`)
+
+An MCP server ships as a fourth channel, declared by default in `.mcp.json` and `opencode.json`. The skill + CLI remains the integration path; `npm i -g peepshow` puts `peepshow-mcp` on `PATH` and it speaks JSON-RPC over stdio with no deps and nothing to configure:
+
+```bash
+claude mcp add peepshow -- peepshow-mcp
+```
+
+The point is context. On the skill path the whole JSON emit lands in the model's window (3,652 bytes ≈ 913 tokens per run); the server returns a compact handle instead (174 bytes ≈ 43 tokens) and keeps the payload server-side, to be queried a section at a time via `peepshow_detail`. That's 870 tokens saved per run — 21× on the text side — against a one-off 548-token tool schema, so it breaks even after a single run. The tradeoff is that the schema is paid by every session in which the server is connected, including the ones that never touch a video, whereas the skill costs nothing until invoked.
+
+Four tools: `peepshow_watch`, `peepshow_detail`, `peepshow_crop`, `peepshow_burst`. Full reference — per-client config, arguments, the handle lifecycle, and troubleshooting: **[`docs/MCP.md`](./docs/MCP.md)**.
 
 ## Built something with peepshow?
 

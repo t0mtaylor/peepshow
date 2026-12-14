@@ -4,5 +4,14 @@
     "paths": [
       "skills"
     ]
+  },
+  "mcp": {
+    "peepshow": {
+      "type": "local",
+      "command": [
+        "peepshow-mcp"
+      ],
+      "enabled": true
+    }
   }
 }
