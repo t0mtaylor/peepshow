@@ -3,9 +3,10 @@
 > Turn a video — or a YouTube link, a live stream, or an animated GIF/APNG/WebP —
 > into an ordered timeline of still frames plus an extracted audio track and its
 > transcript, so an LLM can "watch" and "listen" to footage it cannot read
-> natively. Ships as a CLI, a Claude Code plugin, a Gemini CLI extension, and
-> native manifests for Cursor, Windsurf, Cline and Codex. Every run can fan out
-> to 95 pluggable sinks. MIT licensed, current version 0.9.5.
+> natively. Ships as a CLI, a Claude Code plugin, a Gemini CLI extension, an MCP
+> server (`peepshow-mcp`), and native manifests for Cursor, Windsurf, Cline and
+> Codex. Every run can fan out to 95 pluggable sinks. MIT licensed,
+> current version 0.9.5.
 
 Static images are already readable by most multimodal models. peepshow exists for
 inputs that have multiple frames across time, which they cannot consume directly.
@@ -31,6 +32,34 @@ when none is on PATH.
 - [Gemini CLI](https://www.peepshow.dev/agents/gemini/): A real extension — two slash commands, one install line, no MCP server.
 - [AGENTS.md](https://www.peepshow.dev/agents/agents-md/): Zed AI · Codex Agents · GitHub Copilot — convention-based pickup.
 - [Agents Marketplace](https://www.peepshow.dev/agents/agents-marketplace/): Cross-agent plugin registry (emerging).
+
+## MCP server
+
+`peepshow-mcp` is an optional stdio JSON-RPC server that fronts the same CLI. On
+the normal path the whole JSON result lands in the model's context; the server does
+the same work and returns a compact handle instead — the run id, the contact-sheet
+path, the frame count, the duration and which strategy ran. Measured on a
+twelve-second clip that is 913 tokens per run down to 43, about 870 saved, 21× on
+the text side. Nothing is discarded: the full result is held for the session and
+fetched a section at a time, only if something asks.
+
+Four tools:
+
+- `peepshow_watch`: run an extraction and get a handle back — `input`, plus optional `maxFrames`, `tokenBudget`, `sheetStyle`, `start` and `duration`.
+- `peepshow_detail`: fetch one section of a held result by `runId` — `frames`, `transcript`, `video`, `extraction`, `audio` or `ocr`. A section the run does not have comes back as `present: false`, not an error.
+- `peepshow_crop`: cut a full-resolution region out of the frame nearest a timestamp, the box given in fractions of the frame.
+- `peepshow_burst`: grab every frame in a short window around one instant, for moments ordinary sampling steps over.
+
+Install it with `npm i -g peepshow` — the binary is `peepshow-mcp`, it speaks
+JSON-RPC 2.0 over stdio, has no dependencies and nothing to configure. It is
+declared by default in `.mcp.json` (Claude Code) and `opencode.json`. The honest
+tradeoff: the tool schema costs 548 tokens once per session, so it breaks even
+after a single run, but that cost is paid by every session the server is connected
+to — including the ones that never open a video, where the slash command would have
+cost nothing. The slash command and the CLI are unchanged and remain the path that
+needs nothing running.
+
+- [MCP reference](https://github.com/t0mtaylor/peepshow/blob/main/docs/MCP.md): client configuration, the four tools in full, handle lifecycle, troubleshooting
 
 ## Per-model guides
 
